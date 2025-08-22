@@ -1,0 +1,227 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:fire="http://wixtoolset.org/schemas/v4/wxs/firewall"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Fragment>
+    
+    <!-- Service Configuration Components -->
+    <ComponentGroup Id="ServiceConfiguration" Directory="INSTALLFOLDER">
+      
+      <!-- Service Registry Configuration -->
+      <Component Id="ServiceRegistryConfig" Guid="{F7C4E2A1-8B3D-4F6E-9A2C-5D7F9E8A1B3C}">
+        <!-- Add service description to registry -->
+        <RegistryValue Root="HKLM"
+                       Key="SYSTEM\CurrentControlSet\Services\NodeService"
+                       Name="Description"
+                       Type="string"
+                       Value="NodeFramework Node Service - Manages and hosts framework modules" />
+        
+        <!-- Configure service SID type for enhanced security -->
+        <RegistryValue Root="HKLM"
+                       Key="SYSTEM\CurrentControlSet\Services\NodeService"
+                       Name="ServiceSidType"
+                       Type="integer"
+                       Value="1" />
+      </Component>
+      
+      <!-- Event log source registration -->
+      <Component Id="EventLogSource" Guid="{A8D3F1B2-9C4E-4D7A-8B5F-6E2A9D4C7F8B}">
+        <util:EventSource Name="NodeService"
+                         Log="Application"
+                         EventMessageFile="[INSTALLFOLDER]Node.Service.exe"
+                         CategoryMessageFile="[INSTALLFOLDER]Node.Service.exe"
+                         CategoryCount="3"
+                         SupportsErrors="yes"
+                         SupportsInformationals="yes"
+                         SupportsWarnings="yes" />
+      </Component>
+    </ComponentGroup>
+    
+    <!-- Directory Structure Components -->
+    <ComponentGroup Id="DirectoryStructure">
+      
+      <!-- Create logs directory with permissions -->
+      <Component Id="LogsDirectory" Directory="LOGSDIR" Guid="{B5E7D9F3-4A92-4C5E-9E7A-2B4F8D6C9A5E}">
+        <CreateFolder>
+          <util:PermissionEx User="SYSTEM" GenericAll="yes" />
+          <util:PermissionEx User="Administrators" GenericAll="yes" />
+          <util:PermissionEx User="Users" GenericRead="yes" GenericExecute="yes" />
+        </CreateFolder>
+      </Component>
+      
+      <!-- Create config directory with permissions -->
+      <Component Id="ConfigDirectory" Directory="CONFIGDIR" Guid="{C6F8E0A4-5B93-4D6F-0A8E-3C5A9E7B0A6F}">
+        <CreateFolder>
+          <util:PermissionEx User="SYSTEM" GenericAll="yes" />
+          <util:PermissionEx User="Administrators" GenericAll="yes" />
+        </CreateFolder>
+      </Component>
+      
+      <!-- Create modules directory with permissions -->
+      <Component Id="ModulesMainDirectory" Directory="MODULESDIR" Guid="{D7A9F1B5-6C04-4E7A-1B9A-4D6A0F8D1B7A}">
+        <CreateFolder>
+          <util:PermissionEx User="SYSTEM" GenericAll="yes" />
+          <util:PermissionEx User="Administrators" GenericAll="yes" />
+        </CreateFolder>
+      </Component>
+    </ComponentGroup>
+    
+    <!-- Module Directories -->
+    <ComponentGroup Id="ModuleDirectories">
+      <Component Id="PlatformModuleDir" Directory="PLATFORMMODULEDIR" Guid="{E8A0A2C6-7D15-4F8A-2C0A-5E7A1A9E2C8A}">
+        <CreateFolder />
+      </Component>
+      <Component Id="AgentModuleDir" Directory="AGENTMODULEDIR" Guid="{F9A1A3D7-8E26-4A9A-3D1A-6F8A2A0F3D9A}">
+        <CreateFolder />
+      </Component>
+      <Component Id="ApModuleDir" Directory="APMODULEDIR" Guid="{A0A2A4E8-9F37-4A0A-4E2A-7A9A3A1A4E0A}">
+        <CreateFolder />
+      </Component>
+      <Component Id="WifiModuleDir" Directory="WIFIMODULEDIR" Guid="{A1A3A5F9-0A48-4A1A-5F3A-8A0A4A2A5F1A}">
+        <CreateFolder />
+      </Component>
+      <Component Id="BluetoothModuleDir" Directory="BLUETOOTHMODULEDIR" Guid="{A2A4A6A0-1A59-4A2A-6A4A-9A1A5A3A6A2A}">
+        <CreateFolder />
+      </Component>
+      <Component Id="SteamModuleDir" Directory="STEAMMODULEDIR" Guid="{A3A5A7A1-2A60-4A3A-7A5A-0A2A6A4A7A3A}">
+        <CreateFolder />
+      </Component>
+      <Component Id="IperfModuleDir" Directory="IPERFMODULEDIR" Guid="{A4A6A8A2-3A71-4A4A-8A6A-1A3A7A5A8A4A}">
+        <CreateFolder />
+      </Component>
+      <Component Id="HatsModuleDir" Directory="HATSMODULEDIR" Guid="{A5A7A9A3-4A82-4A5A-9A7A-2A4A8A6A9A5A}">
+        <CreateFolder />
+      </Component>
+      <Component Id="EllisysModuleDir" Directory="ELLISYSMODULEDIR" Guid="{A6A8A0A4-5A93-4A6A-0A8A-3A5A9A7A0A6A}">
+        <CreateFolder />
+      </Component>
+      <Component Id="IxChariotModuleDir" Directory="IXCHARIOTMODULEDIR" Guid="{A7A9A1A5-6A04-4A7A-1A9A-4A6A0A8A1A7A}">
+        <CreateFolder />
+      </Component>
+    </ComponentGroup>
+    
+    <!-- Registry Entries -->
+    <ComponentGroup Id="RegistryEntries">
+      <Component Id="ServiceRegistry" Directory="INSTALLFOLDER" Guid="{A8A0A2A6-7A15-4A8A-2A0A-5A7A1A9A2A8A}">
+        <RegistryKey Root="HKLM" 
+                     Key="SOFTWARE\NodeFramework\NodeService">
+          <RegistryValue Name="InstallPath" 
+                         Type="string" 
+                         Value="[INSTALLFOLDER]" 
+                         KeyPath="yes" />
+          <RegistryValue Name="Version" 
+                         Type="string" 
+                         Value="$(var.ProductVersion)" />
+          <RegistryValue Name="ServiceName" 
+                         Type="string" 
+                         Value="NodeService" />
+          <RegistryValue Name="ModulesPath"
+                         Type="string"
+                         Value="[MODULESDIR]" />
+          <RegistryValue Name="LogsPath"
+                         Type="string"
+                         Value="[LOGSDIR]" />
+        </RegistryKey>
+      </Component>
+    </ComponentGroup>
+    
+    <!-- Environment Variables -->
+    <ComponentGroup Id="EnvironmentVariables">
+      <Component Id="ServiceEnvironment" Directory="INSTALLFOLDER" Guid="{A9A1A3A7-8A26-4A9A-3A1A-6A8A2A0A3A9A}">
+        <Environment Id="ServiceLogPath"
+                     Name="NODE_SERVICE_LOG_PATH"
+                     Value="[LOGSDIR]"
+                     Permanent="no"
+                     Part="all"
+                     Action="set"
+                     System="yes" />
+        
+        <Environment Id="ServiceConfigPath"
+                     Name="NODE_SERVICE_CONFIG_PATH"
+                     Value="[INSTALLFOLDER]"
+                     Permanent="no"
+                     Part="all"
+                     Action="set"
+                     System="yes" />
+        
+        <Environment Id="ServiceModulesPath"
+                     Name="NODE_SERVICE_MODULES_PATH"
+                     Value="[MODULESDIR]"
+                     Permanent="no"
+                     Part="all"
+                     Action="set"
+                     System="yes" />
+      </Component>
+    </ComponentGroup>
+    
+    <!-- Firewall Exceptions -->
+    <ComponentGroup Id="FirewallExceptions">
+      <Component Id="FirewallRules" Directory="INSTALLFOLDER" Guid="{A0A2A4A8-9A37-4A0A-4A2A-7A9A3A1A4A0A}">
+        <!-- HTTP endpoint -->
+        <fire:FirewallException Id="NodeServiceHTTP"
+                               Name="Node Service HTTP"
+                               Description="Allow Node Service HTTP traffic"
+                               Protocol="tcp"
+                               Port="5000"
+                               Scope="any"
+                               IgnoreFailure="yes"
+                               Program="[INSTALLFOLDER]Node.Service.exe" />
+        
+        <!-- gRPC endpoint -->
+        <fire:FirewallException Id="NodeServiceGRPC"
+                               Name="Node Service gRPC"
+                               Description="Allow Node Service gRPC traffic"
+                               Protocol="tcp"
+                               Port="5001"
+                               Scope="any"
+                               IgnoreFailure="yes"
+                               Program="[INSTALLFOLDER]Node.Service.exe" />
+        
+        <!-- Multicast discovery -->
+        <fire:FirewallException Id="NodeServiceMulticast"
+                               Name="Node Service Discovery"
+                               Description="Allow Node Service multicast discovery"
+                               Protocol="udp"
+                               Port="6100"
+                               Scope="any"
+                               IgnoreFailure="yes"
+                               Program="[INSTALLFOLDER]Node.Service.exe" />
+      </Component>
+    </ComponentGroup>
+    
+    <!-- Start Menu Shortcuts -->
+    <ComponentGroup Id="Shortcuts">
+      <Component Id="ApplicationShortcuts" Directory="ApplicationProgramsFolder" Guid="{A1A3A5A9-0A48-4A1A-5A3A-8A0A4A2A5A1A}">
+        <!-- PowerShell script shortcut -->
+        <Shortcut Id="ManageServiceShortcut"
+                  Name="Manage Node Service"
+                  Description="Manage Node Service (requires Administrator)"
+                  Target="[System64Folder]WindowsPowerShell\v1.0\powershell.exe"
+                  Arguments="-ExecutionPolicy Bypass -File &quot;[INSTALLFOLDER]Install.ps1&quot; -Action Status"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="NodeService.ico" />
+        
+        <!-- Logs folder shortcut -->
+        <Shortcut Id="LogsFolderShortcut"
+                  Name="Node Service Logs"
+                  Description="View Node Service log files"
+                  Target="[LOGSDIR]" />
+        
+        <!-- Configuration folder shortcut -->
+        <Shortcut Id="ConfigFolderShortcut"
+                  Name="Node Service Configuration"
+                  Description="Edit Node Service configuration files"
+                  Target="[INSTALLFOLDER]" />
+        
+        <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+        
+        <RegistryValue Root="HKCU"
+                       Key="Software\NodeFramework\NodeService"
+                       Name="installed"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+    
+  </Fragment>
+</Wix>

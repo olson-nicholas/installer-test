@@ -1,0 +1,78 @@
+﻿<Project Sdk="WixToolset.Sdk/6.0.1">
+  <PropertyGroup>
+    <OutputType>Package</OutputType>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <ProductName>Node Service</ProductName>
+    <Manufacturer>NodeFramework</Manufacturer>
+    <Version>1.0.0</Version>
+    <UpgradeCode>{B7E5D8F3-4A92-4C5E-9E7A-123456789ABC}</UpgradeCode>
+    <ProjectName>NodeInstaller</ProjectName>
+    
+    <!-- Disable automatic file globbing to prevent multiple entry sections error -->
+    <EnableDefaultItems>false</EnableDefaultItems>
+    
+    <!-- Output configuration -->
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <IntermediateOutputPath>obj\$(Configuration)\</IntermediateOutputPath>
+    <OutputName>NodeServiceInstaller</OutputName>
+    
+    <!-- Source directory for harvesting -->
+    <SourceDir>..\..\Applications\Node.Service\bin\Release\net9.0\win-x64\publish</SourceDir>
+    
+    <!-- Compiler settings -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <WarningLevel>3</WarningLevel>
+    <Pedantic>true</Pedantic>
+  </PropertyGroup>
+
+  <!-- Define preprocessor variables -->
+  <PropertyGroup>
+    <DefineConstants>SourceDir=$(SourceDir);ProductVersion=$(Version)</DefineConstants>
+  </PropertyGroup>
+
+  <!-- WiX Extensions needed -->
+  <ItemGroup>
+    <PackageReference Include="WixToolset.Util.wixext" Version="6.0.1" />
+    <PackageReference Include="WixToolset.Firewall.wixext" Version="6.0.1" />
+    <PackageReference Include="WixToolset.UI.wixext" Version="6.0.1" />
+  </ItemGroup>
+
+  <!-- Explicitly include WiX source files (auto-globbing disabled) -->
+  <ItemGroup>
+    <Compile Include="Package.wxs" />
+    <Compile Include="Folders.wxs" />
+    <Compile Include="Components.wxs" />
+    <Compile Include="ServiceComponents.wxs" />
+    <Compile Include="AppFiles.wxs" />
+    <Compile Include="ConfigurationProperties.wxs" />
+    <Compile Include="ConfigurationUI.wxs" />
+    <Compile Include="JsonTransforms.wxs" />
+  </ItemGroup>
+
+  <!-- Include resource files -->
+  <ItemGroup>
+    <Content Include="License.rtf" />
+  </ItemGroup>
+  
+  <!-- Add the Node.Service.exe file to the service component -->
+  <ItemGroup>
+    <BindPath Include="$(SourceDir)" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="scripts\UpdateNodeConfig.ps1" />
+    <None Include="scripts\UpdateRuntimeSettings.ps1" />
+  </ItemGroup>
+
+  <!-- Build event to ensure publish directory exists -->
+  <Target Name="EnsurePublishDirectory" BeforeTargets="BeforeBuild">
+    <PropertyGroup>
+      <PublishDir>$(SourceDir)</PublishDir>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(PublishDir)\Node.Service.exe')" Text="Node.Service.exe not found in $(PublishDir). Please build and publish Node.Service project first: dotnet publish -c Release -r win-x64 --self-contained true" />
+  </Target>
+
+  <!-- Post-build event to display installer location -->
+  <Target Name="DisplayOutput" AfterTargets="AfterBuild">
+    <Message Importance="high" Text="Installer created: $(OutputPath)$(OutputName).msi" />
+  </Target>
+</Project>

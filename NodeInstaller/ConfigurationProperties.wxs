@@ -1,0 +1,21 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Fragment>
+    <!-- Configuration Properties with defaults -->
+    <Property Id="NODE_NAME" Value="Node01" />
+    <Property Id="NODE_ROLE" Value="Node" />
+    
+    <!-- Hidden property for validation -->
+    <Property Id="NODE_ROLE_INVALID" Hidden="yes" />
+    
+    <!-- Custom Action to validate NODE_ROLE for command-line installs -->
+    <SetProperty Id="NODE_ROLE_INVALID" 
+                 Value="1" 
+                 Before="LaunchConditions" 
+                 Condition="NODE_ROLE AND NOT (NODE_ROLE = &quot;Controller&quot; OR NODE_ROLE = &quot;Node&quot; OR NODE_ROLE = &quot;Robot&quot; OR NODE_ROLE = &quot;AccessPoint&quot; OR NODE_ROLE = &quot;ApManager&quot; OR NODE_ROLE = &quot;RobotManager&quot; OR NODE_ROLE = &quot;ChariotManager&quot; OR NODE_ROLE = &quot;Sniffer&quot; OR NODE_ROLE = &quot;Unknown&quot;)" />
+    
+    <!-- Validation condition -->
+    <Launch Condition="NOT NODE_ROLE_INVALID = &quot;1&quot;" 
+            Message="Invalid NODE_ROLE value '[NODE_ROLE]'. Valid values are: Controller, Node, Robot, AccessPoint, ApManager, RobotManager, ChariotManager, Sniffer, Unknown" />
+    
+  </Fragment>
+</Wix>

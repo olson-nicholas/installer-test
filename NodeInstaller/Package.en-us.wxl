@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization Culture="en-us" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="DowngradeError" Value="A newer version of [ProductName] is already installed. If you need to downgrade, please uninstall the existing version first." />
+  <String Id="Language" Value="1033" />
+  <String Id="Manufacturer" Value="NodeFramework" />
+  <String Id="ProductName" Value="Node Service" />
+</WixLocalization>

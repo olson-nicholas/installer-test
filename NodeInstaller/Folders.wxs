@@ -1,0 +1,44 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Fragment>
+    <!-- Main installation directory structure -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="CompanyFolder" Name="NodeFramework">
+        <Directory Id="INSTALLFOLDER" Name="NodeService">
+          
+          <!-- Configuration directory -->
+          <Directory Id="CONFIGDIR" Name="config" />
+          
+          <!-- Modules directory -->
+          <Directory Id="MODULESDIR" Name="modules">
+            <Directory Id="PLATFORMMODULEDIR" Name="PlatformModule" />
+            <Directory Id="AGENTMODULEDIR" Name="AgentModule" />
+            <Directory Id="APMODULEDIR" Name="ApModule" />
+            <Directory Id="WIFIMODULEDIR" Name="WifiModule" />
+            <Directory Id="BLUETOOTHMODULEDIR" Name="BluetoothModule" />
+            <Directory Id="STEAMMODULEDIR" Name="SteamModule" />
+            <Directory Id="IPERFMODULEDIR" Name="IperfModule" />
+            <Directory Id="HATSMODULEDIR" Name="HatsModule" />
+            <Directory Id="ELLISYSMODULEDIR" Name="EllisysAnalyzerModule" />
+            <Directory Id="IXCHARIOTMODULEDIR" Name="IxChariotModule" />
+          </Directory>
+          
+          <!-- Logs directory -->
+          <Directory Id="LOGSDIR" Name="logs" />
+          
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    
+    <!-- Start Menu folder -->
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="NodeFramework" />
+    </StandardDirectory>
+    
+    <!-- Common App Data for shared configuration -->
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="CommonAppDataCompany" Name="NodeFramework">
+        <Directory Id="CommonAppDataProduct" Name="NodeService" />
+      </Directory>
+    </StandardDirectory>
+  </Fragment>
+</Wix>

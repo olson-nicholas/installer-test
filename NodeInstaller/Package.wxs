@@ -1,0 +1,85 @@
+﻿<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:fire="http://wixtoolset.org/schemas/v4/wxs/firewall"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+	<Package Name="Node Service"
+			 Manufacturer="NodeFramework"
+			 Version="$(var.ProductVersion)"
+			 UpgradeCode="{B7E5D8F3-4A92-4C5E-9E7A-123456789ABC}"
+			 InstallerVersion="500"
+			 Compressed="yes"
+			 Scope="perMachine">
+
+		<!-- 🔗 Hook up your UI here -->
+		<UI>
+			<UIRef Id="MyUI"/>
+		</UI>
+
+		<!-- Package properties -->
+		<Property Id="ARPURLINFOABOUT" Value="https://github.com/intel-innersource/applications.wireless.over-the-air-testing.node-framework" />
+		<Property Id="ARPNOREPAIR" Value="1" />
+
+		<!-- Require administrator privileges -->
+		<Property Id="MSIUSEREALADMINDETECTION" Value="1" />
+
+		<!-- Launch conditions -->
+		<Launch Condition="VersionNT >= 603" Message="This application requires Windows 10 or later." />
+		<!-- <Launch Condition="Privileged" Message="Administrator privileges are required to install this application." /> -->
+
+		<!-- Major upgrade configuration -->
+		<MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed."
+					  AllowDowngrades="no"
+					  AllowSameVersionUpgrades="no"
+					  Schedule="afterInstallInitialize" />
+
+		<!-- Media configuration -->
+		<Media Id="1" Cabinet="NodeService.cab" EmbedCab="yes" CompressionLevel="high" />
+
+		<!-- Icon for Add/Remove Programs -->
+		<Icon Id="NodeService.ico" SourceFile="$(var.SourceDir)\Node.Service.exe" />
+		<Property Id="ARPPRODUCTICON" Value="NodeService.ico" />
+
+		<!-- Features -->
+		<Feature Id="NodeServiceFeature"
+				 Title="Node Service"
+				 Description="Core Node Service and runtime components"
+				 Level="1"
+				 AllowAdvertise="no"
+				 AllowAbsent="no"
+				 InstallDefault="local">
+			<ComponentGroupRef Id="WindowsServiceComponent" />
+			<ComponentGroupRef Id="ApplicationFiles" />
+			<ComponentGroupRef Id="RuntimeConfigFiles" />
+			<ComponentGroupRef Id="DebugSymbols" />
+			<ComponentGroupRef Id="ServiceConfiguration" />
+			<ComponentGroupRef Id="DirectoryStructure" />
+			<ComponentGroupRef Id="RegistryEntries" />
+			<ComponentGroupRef Id="EnvironmentVariables" />
+			<ComponentGroupRef Id="FirewallExceptions" />
+			<ComponentGroupRef Id="Shortcuts" />
+			<ComponentGroupRef Id="JsonConfiguration" />
+		</Feature>
+
+		<Feature Id="ModulesFeature"
+				 Title="Module Support"
+				 Description="Support for loading and running framework modules"
+				 Level="1"
+				 AllowAdvertise="no"
+				 InstallDefault="local">
+			<ComponentGroupRef Id="ModuleDirectories" />
+		</Feature>
+
+		<!-- Custom Actions -->
+		<CustomAction Id="StartNodeService"
+					  Execute="deferred"
+					  Impersonate="no"
+					  Directory="INSTALLFOLDER"
+					  ExeCommand="[SystemFolder]sc.exe start NodeService"
+					  Return="ignore" />
+
+		<InstallExecuteSequence>
+			<Custom Action="StartNodeService" After="InstallFiles" Condition="NOT Installed AND NOT REMOVE" />
+		</InstallExecuteSequence>
+	</Package>
+</Wix>

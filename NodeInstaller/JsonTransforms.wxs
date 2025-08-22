@@ -1,0 +1,55 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+	<Fragment>
+
+		<!-- Install the scripts so we can call -File (keeps CustomAction.Target short) -->
+		<ComponentGroup Id="JsonConfiguration" Directory="INSTALLFOLDER">
+			<Component Id="JsonScripts" Guid="{D1E2F3A4-B5C6-7890-ABCD-EF1234567890}">
+				<CreateFolder />
+				<File Id="UpdateNodeConfigPs1" Source="scripts\UpdateNodeConfig.ps1" KeyPath="yes" />
+				<File Id="UpdateRuntimeSettingsPs1" Source="scripts\UpdateRuntimeSettings.ps1" />
+			</Component>
+		</ComponentGroup>
+
+		<!-- Path to PowerShell -->
+		<SetProperty Id="PowerShellExe"
+					 Value="[WindowsFolder]System32\WindowsPowerShell\v1.0\powershell.exe"
+					 Before="AppSearch" />
+
+		<!-- Immediate SetProperty CAs build the CustomActionData for deferred CAs -->
+		<CustomAction Id="SetNodeConfigJsonProps"
+					  Property="UpdateNodeConfigJsonPS"
+					  Value="-InstallFolder &quot;[INSTALLFOLDER]&quot; -NodeName &quot;[NODE_NAME]&quot;"
+					  Execute="immediate" />
+
+		<CustomAction Id="SetRuntimeSettingsJsonProps"
+					  Property="UpdateRuntimeSettingsJsonPS"
+					  Value="-ConfigDir &quot;[CONFIGDIR]&quot; -NodeName &quot;[NODE_NAME]&quot; -NodeRole &quot;[NODE_ROLE]&quot;"
+					  Execute="immediate" />
+
+		<!-- Deferred EXE CAs: short Target using -File + [CustomActionData] -->
+		<CustomAction Id="UpdateNodeConfigJsonPS"
+					  Property="PowerShellExe"
+					  ExeCommand="-NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;[#UpdateNodeConfigPs1]&quot; [CustomActionData]"
+					  Execute="deferred"
+					  Return="check"
+					  Impersonate="no" />
+
+		<CustomAction Id="UpdateRuntimeSettingsJsonPS"
+					  Property="PowerShellExe"
+					  ExeCommand="-NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;[#UpdateRuntimeSettingsPs1]&quot; [CustomActionData]"
+					  Execute="deferred"
+					  Return="check"
+					  Impersonate="no" />
+
+		<!-- Schedule: set props before each deferred CA, run after files are installed -->
+		<InstallExecuteSequence>
+			<Custom Action="SetNodeConfigJsonProps" Before="UpdateNodeConfigJsonPS" Condition="NOT Installed"></Custom>
+			<Custom Action="UpdateNodeConfigJsonPS" After="InstallFiles" Condition="NOT Installed"></Custom>
+
+			<Custom Action="SetRuntimeSettingsJsonProps" Before="UpdateRuntimeSettingsJsonPS" Condition="NOT Installed"></Custom>
+			<Custom Action="UpdateRuntimeSettingsJsonPS" After="UpdateNodeConfigJsonPS" Condition="NOT Installed"></Custom>
+		</InstallExecuteSequence>
+
+	</Fragment>
+</Wix>

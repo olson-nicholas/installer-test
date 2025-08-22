@@ -1,0 +1,52 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Fragment>
+    <!-- Application Files -->
+    <ComponentGroup Id="ApplicationFiles" Directory="INSTALLFOLDER">
+      
+      <!-- Application settings -->
+      <Component Id="AppSettings" Guid="{E3D4F5A6-B7C8-9D0E-1F2A-3B4C5D6E7F8A}" Permanent="yes">
+        <File Id="appsettings.json"
+              Name="appsettings.json"
+              Source="$(var.SourceDir)\appsettings.json" 
+              KeyPath="yes" />
+      </Component>
+      
+      <Component Id="AppSettingsDev" Guid="{F4E5A6B7-C8D9-0E1F-2A3B-4C5D6E7F8A9B}">
+        <File Id="appsettings.Development.json"
+              Name="appsettings.Development.json"
+              Source="$(var.SourceDir)\appsettings.Development.json" 
+              KeyPath="yes" />
+      </Component>
+      
+      <!-- Node configuration -->
+      <Component Id="NodeConfig" Guid="{A5F6B7C8-D9E0-1F2A-3B4C-5D6E7F8A9B0C}" Permanent="yes">
+        <File Id="NodeConfig.json"
+              Name="NodeConfig.json"
+              Source="$(var.SourceDir)\NodeConfig.json" 
+              KeyPath="yes" />
+      </Component>
+      
+    </ComponentGroup>
+    
+    <!-- Runtime configuration files -->
+    <ComponentGroup Id="RuntimeConfigFiles" Directory="CONFIGDIR">
+      <Component Id="RuntimeSettings" Guid="{C7B8D9E0-F1A2-3B4C-5D6E-7F8A9B0C1D2E}" Permanent="yes">
+        <File Id="runtime_settings.json"
+              Name="runtime-settings.json"
+              Source="$(var.SourceDir)\config\runtime-settings.json" 
+              KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+    
+    <!-- Debug symbols (PDB files) - optional but useful for troubleshooting -->
+    <ComponentGroup Id="DebugSymbols" Directory="INSTALLFOLDER">
+      <Component Id="NodeServicePdb" Guid="{A1B2C3D4-E5F6-7890-ABCD-EF0123456789}">
+        <File Id="Node.Service.pdb"
+              Name="Node.Service.pdb"
+              Source="$(var.SourceDir)\Node.Service.pdb" 
+              KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+    
+  </Fragment>
+</Wix>

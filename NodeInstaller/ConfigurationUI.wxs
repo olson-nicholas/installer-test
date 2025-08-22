@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+	<Fragment>
+		<UI Id="MyUI">
+			<!-- Use the built-in InstallDir dialog set and tell it which directory property to use -->
+			<ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+
+			<!-- Our custom configuration dialog -->
+			<Dialog Id="NodeConfigDlg" Width="370" Height="270" Title="Node Service Configuration">
+				<!-- Banner -->
+				<Control Id="BannerBitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="44" TabSkip="no" Text="WixUI_Bmp_Banner" />
+				<Control Id="Title" Type="Text" X="15" Y="6" Width="200" Height="15" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Title}Node Configuration" />
+				<Control Id="Description" Type="Text" X="25" Y="23" Width="280" Height="15" Transparent="yes" NoPrefix="yes" Text="Configure your Node Service installation" />
+				<Control Id="BannerLine" Type="Line" X="0" Y="44" Width="370" Height="0" />
+
+				<!-- Node Name input -->
+				<Control Id="NodeNameLabel" Type="Text" X="20" Y="60" Width="100" Height="15" Text="Node Name:" />
+				<Control Id="NodeNameEdit" Type="Edit" X="120" Y="58" Width="220" Height="18" Property="NODE_NAME" />
+				<Control Id="NodeNameDesc" Type="Text" X="20" Y="80" Width="320" Height="20" Text="Enter a unique name for this node (e.g., Node01, TestNode)" />
+
+				<!-- Node Role dropdown -->
+				<Control Id="NodeRoleLabel" Type="Text" X="20" Y="110" Width="100" Height="15" Text="Node Role:" />
+				<Control Id="NodeRoleCombo" Type="ComboBox" X="120" Y="108" Width="220" Height="16" Property="NODE_ROLE">
+					<ComboBox Property="NODE_ROLE">
+						<ListItem Text="Controller" Value="Controller" />
+						<ListItem Text="Node" Value="Node" />
+						<ListItem Text="Robot" Value="Robot" />
+						<ListItem Text="Access Point" Value="AccessPoint" />
+						<ListItem Text="AP Manager" Value="ApManager" />
+						<ListItem Text="Robot Manager" Value="RobotManager" />
+						<ListItem Text="Chariot Manager" Value="ChariotManager" />
+						<ListItem Text="Endpoint" Value="Endpoint" />
+						<ListItem Text="Sniffer" Value="Sniffer" />
+						<ListItem Text="Unknown" Value="Unknown" />
+					</ComboBox>
+				</Control>
+				<Control Id="NodeRoleDesc" Type="Text" X="20" Y="130" Width="320" Height="20" Text="Select the role this node will perform in the test ecosystem" />
+
+				<!-- Bottom buttons -->
+				<Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
+				<Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Text="&amp;Back">
+					<Publish Event="NewDialog" Value="InstallDirDlg" />
+				</Control>
+				<Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="&amp;Next">
+					<Publish Event="NewDialog" Value="VerifyReadyDlg" />
+				</Control>
+				<Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="Cancel">
+					<Publish Event="SpawnDialog" Value="CancelDlg" />
+				</Control>
+			</Dialog>
+
+			<!-- Hook our dialog into the built-in flow -->
+			<Publish Dialog="InstallDirDlg"
+					 Control="Next"
+					 Event="NewDialog"
+					 Value="NodeConfigDlg"
+					 Order="2" />
+			
+			<Publish Dialog="VerifyReadyDlg" 
+					 Control="Back" 
+					 Event="NewDialog" 
+					 Value="NodeConfigDlg" 
+					 Order="1" />
+		</UI>
+	</Fragment>
+</Wix>

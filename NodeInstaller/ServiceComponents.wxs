@@ -1,0 +1,50 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Fragment>
+    <!-- Windows Service Component -->
+    <ComponentGroup Id="WindowsServiceComponent" Directory="INSTALLFOLDER">
+      <Component Id="ServiceExecutable" Guid="{B7E5D8F3-4A92-4C5E-9E7A-123456789ABC}">
+        
+        <!-- Service executable file -->
+        <File Id="NodeServiceExe" 
+              Name="Node.Service.exe"
+              Source="$(var.SourceDir)\Node.Service.exe" 
+              KeyPath="yes" 
+              Vital="yes" />
+        
+        <!-- Windows Service Installation -->
+        <ServiceInstall Id="NodeServiceInstall"
+                        Name="NodeService"
+                        DisplayName="Node Service"
+                        Description="NodeFramework Node Service - Manages and hosts framework modules"
+                        Type="ownProcess"
+                        Start="auto"
+                        ErrorControl="normal"
+                        Account="LocalSystem"
+                        Interactive="no"
+                        Vital="yes">
+          
+          <!-- Service dependencies -->
+          <ServiceDependency Id="Tcpip" />
+          <ServiceDependency Id="Dhcp" />
+        </ServiceInstall>
+        
+        <!-- Control the service -->
+        <ServiceControl Id="NodeServiceControl"
+                        Name="NodeService"
+                        Start="install"
+                        Stop="both"
+                        Remove="uninstall"
+                        Wait="yes" />
+        
+        <!-- Configure service using util:ServiceConfig from WixToolset.Util.wixext -->
+        <util:ServiceConfig ServiceName="NodeService"
+                           FirstFailureActionType="restart"
+                           SecondFailureActionType="restart"
+                           ThirdFailureActionType="restart"
+                           RestartServiceDelayInSeconds="60"
+                           ResetPeriodInDays="1" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>
